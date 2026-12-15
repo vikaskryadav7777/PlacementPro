@@ -645,9 +645,8 @@ MAIN APP
 
             </section>
 
-
             <!-- =================================================
-            CODING
+            CODING PRACTICE (105 DSA PROBLEMS)
             ================================================= -->
 
             <section id="coding" class="page">
@@ -655,103 +654,117 @@ MAIN APP
                 <div class="page-title">
                     <div>
                         <h1>Coding Practice 💻</h1>
-                        <p>Practice DSA problems and improve problem-solving.</p>
+                        <p>Master Data Structures & Algorithms with 105 curated placement problems across 10 categories, complete with live code editor & runner.</p>
                     </div>
+                    <div class="coding-stats-pill">
+                        <span>🎯 <span id="solvedDsaCount">0</span> / 105 Solved</span>
+                    </div>
+                </div>
+
+                <!-- Topic Category Filter Pills -->
+                <div class="dsa-topic-filters">
+                    <button class="topic-pill active" onclick="filterDsaCategory('all', this)">🌟 All Topics (105)</button>
+                    <button class="topic-pill" onclick="filterDsaCategory('Arrays', this)">📚 1. Arrays (15)</button>
+                    <button class="topic-pill" onclick="filterDsaCategory('Strings', this)">🔤 2. Strings (10)</button>
+                    <button class="topic-pill" onclick="filterDsaCategory('Searching & Sorting', this)">🔍 3. Searching & Sorting (10)</button>
+                    <button class="topic-pill" onclick="filterDsaCategory('Linked Lists', this)">🔗 4. Linked Lists (10)</button>
+                    <button class="topic-pill" onclick="filterDsaCategory('Stack & Queue', this)">📦 5. Stack & Queue (10)</button>
+                    <button class="topic-pill" onclick="filterDsaCategory('Recursion & Backtracking', this)">🧠 6. Recursion & Backtracking (10)</button>
+                    <button class="topic-pill" onclick="filterDsaCategory('Binary Trees & BST', this)">🌳 7. Binary Trees & BST (10)</button>
+                    <button class="topic-pill" onclick="filterDsaCategory('Heap & Hashing', this)">⚡ 8. Heap & Hashing (10)</button>
+                    <button class="topic-pill" onclick="filterDsaCategory('Graphs', this)">🕸️ 9. Graphs (10)</button>
+                    <button class="topic-pill" onclick="filterDsaCategory('Dynamic Programming', this)">🧩 10. Dynamic Programming (10)</button>
                 </div>
 
                 <div class="coding-layout">
 
+                    <!-- Left: Problems List & Filters -->
                     <div class="problem-list">
-
-                        <div class="problem-item active"
-                             onclick="selectProblem(0)">
-                            <strong>1. Reverse a String</strong>
-                            <small>Easy • Strings</small>
+                        <div class="problem-list-header">
+                            <div class="search-box">
+                                <input type="text" id="codingSearchInput" placeholder="🔍 Search by name or keyword..." oninput="handleDsaSearch(this.value)">
+                            </div>
+                            <div class="filter-row">
+                                <select id="codingDifficultyFilter" onchange="handleDsaDifficultyFilter(this.value)">
+                                    <option value="all">All Difficulties</option>
+                                    <option value="Beginner">Beginner</option>
+                                    <option value="Intermediate">Intermediate</option>
+                                </select>
+                                <span id="problemsShowingCount" class="count-badge">105 problems</span>
+                            </div>
                         </div>
 
-                        <div class="problem-item"
-                             onclick="selectProblem(1)">
-                            <strong>2. Two Sum</strong>
-                            <small>Easy • Arrays</small>
+                        <div id="problemsContainer" class="problems-scroll-container">
+                            <!-- Populated dynamically via script.js -->
                         </div>
-
-                        <div class="problem-item"
-                             onclick="selectProblem(2)">
-                            <strong>3. Binary Search</strong>
-                            <small>Easy • Searching</small>
-                        </div>
-
-                        <div class="problem-item"
-                             onclick="selectProblem(3)">
-                            <strong>4. Valid Parentheses</strong>
-                            <small>Medium • Stack</small>
-                        </div>
-
-                        <div class="problem-item"
-                             onclick="selectProblem(4)">
-                            <strong>5. Maximum Subarray</strong>
-                            <small>Medium • DP & Kadane</small>
-                        </div>
-
-                        <div class="problem-item"
-                             onclick="selectProblem(5)">
-                            <strong>6. Longest Substring</strong>
-                            <small>Medium • Sliding Window</small>
-                        </div>
-
-                        <div class="problem-item"
-                             onclick="selectProblem(6)">
-                            <strong>7. Detect Cycle</strong>
-                            <small>Easy • Two Pointers</small>
-                        </div>
-
-                        <div class="problem-item"
-                             onclick="selectProblem(7)">
-                            <strong>8. Palindrome Number</strong>
-                            <small>Easy • Math</small>
-                        </div>
-
                     </div>
 
-
-                    <div class="card">
+                    <!-- Right: Problem Workspace & Editor -->
+                    <div class="card problem-workspace-card">
 
                         <div id="problemContent">
 
-                            <h2 id="problemTitle">
-                                Reverse a String
+                            <!-- Problem Top Meta -->
+                            <div class="problem-meta-bar">
+                                <div class="meta-badges">
+                                    <span id="problemCategoryBadge" class="badge-cat">Arrays</span>
+                                    <span id="problemDifficultyBadge" class="badge-diff diff-beginner">Beginner</span>
+                                    <span id="problemComplexityBadge" class="badge-comp">Time: O(N) | Space: O(1)</span>
+                                </div>
+                                <button id="btnToggleSolved" class="btn-toggle-solved" onclick="toggleCurrentProblemSolved()">
+                                    <span class="icon">✓</span> <span id="btnSolvedText">Mark as Solved</span>
+                                </button>
+                            </div>
+
+                            <h2 id="problemTitle" class="problem-title">
+                                1. Find the largest element in an array
                             </h2>
 
-                            <p style="margin:15px 0;line-height:1.7"
-                               id="problemDescription">
-                                Write a program that reverses a given string.
-                            </p>
+                            <div class="problem-desc-card">
+                                <p id="problemDescription" class="problem-desc-text">
+                                    Given an array of numbers, find and return the largest element present in the array.
+                                </p>
 
-                            <p>
-                                <strong>Example:</strong>
-                                hello → olleh
-                            </p>
+                                <div class="problem-example-box">
+                                    <div class="example-title">Example:</div>
+                                    <pre id="problemExample">Input: [12, 35, 1, 10, 34, 1]&#10;Output: 35</pre>
+                                </div>
+                            </div>
 
-                            <br>
+                            <!-- Code Editor Header Bar -->
+                            <div class="editor-toolbar">
+                                <div class="editor-file-info">
+                                    <span class="lang-dot"></span>
+                                    <span>solution.js</span>
+                                    <small>(JavaScript ES6)</small>
+                                </div>
+                                <div class="editor-actions">
+                                    <button class="editor-btn" onclick="resetCurrentCode()" title="Reset to original code">
+                                        🔄 Reset
+                                    </button>
+                                    <button class="editor-btn" onclick="copyCurrentCode()" title="Copy code to clipboard">
+                                        📋 Copy
+                                    </button>
+                                    <button class="primary-btn run-code-btn" onclick="runCode()">
+                                        ▶ Run Code
+                                    </button>
+                                </div>
+                            </div>
 
                             <textarea id="codeEditor"
                                       class="editor"
-                                      spellcheck="false">function reverseString(str) {
-    return str.split("").reverse().join("");
-}
+                                      spellcheck="false"></textarea>
 
-console.log(reverseString("hello"));</textarea>
-
-                            <br><br>
-
-                            <button class="primary-btn"
-                                    onclick="runCode()">
-                                ▶ Run Code
-                            </button>
-
-                            <div id="codeOutput"
-                                 class="code-output">
-                                Output will appear here...
+                            <!-- Terminal Console Output -->
+                            <div class="terminal-container">
+                                <div class="terminal-header">
+                                    <div class="terminal-title">
+                                        <span class="terminal-dot"></span>
+                                        <span>Terminal Output</span>
+                                    </div>
+                                    <button class="clear-terminal-btn" onclick="clearCodeOutput()">Clear</button>
+                                </div>
+                                <pre id="codeOutput" class="code-output">Output will appear here...</pre>
                             </div>
 
                         </div>
@@ -1672,6 +1685,7 @@ MODAL
 <div id="toast" class="toast">
     Saved successfully!
 </div>
+<script src="dsaProblems.js"></script>
 <script src="script.js"></script>
 </body>
 </html>

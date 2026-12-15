@@ -2150,7 +2150,7 @@ function loadApp() {
     updateUserUI();
     updateResume();
     loadRoadmap();
-    selectProblem(0);
+    initCodingPractice();
 }
 
 function logout() {
@@ -2809,216 +2809,293 @@ function finishMockTest() {
    CODING PRACTICE
 ========================================================= */
 
-const codingProblems = [
-    {
-        title: "Reverse a String",
-        difficulty: "Easy • Strings",
-        description: "Write a function reverseString(str) that takes a string and returns it reversed.",
-        example: 'reverseString("hello") -> "olleh"',
-        code: `function reverseString(str) {
-    return str.split("").reverse().join("");
+const codingProblems = (typeof window !== "undefined" && window.dsaProblems && window.dsaProblems.length > 0)
+    ? window.dsaProblems
+    : (typeof dsaProblems !== "undefined" ? dsaProblems : []);
+
+let currentProblemIndex = 0;
+let currentDsaCategory = "all";
+let currentDsaDifficulty = "all";
+let currentDsaSearch = "";
+let solvedDsaProblems = new Set();
+
+// Load solved problem IDs from localStorage
+try {
+    const savedSolved = JSON.parse(localStorage.getItem("placement_solved_dsa") || "[]");
+    solvedDsaProblems = new Set(savedSolved);
+} catch (e) {
+    solvedDsaProblems = new Set();
 }
 
-console.log("Result:", reverseString("hello"));
-console.log("Result:", reverseString("PlacementPro"));`
-    },
-    {
-        title: "Two Sum",
-        difficulty: "Easy • Arrays & Hash Map",
-        description: "Given an array of integers nums and an integer target, return indices of the two numbers such that they add up to target.",
-        example: 'twoSum([2, 7, 11, 15], 9) -> [0, 1]',
-        code: `function twoSum(nums, target) {
-    const map = new Map();
-    for (let i = 0; i < nums.length; i++) {
-        const complement = target - nums[i];
-        if (map.has(complement)) {
-            return [map.get(complement), i];
-        }
-        map.set(nums[i], i);
-    }
-    return [];
-}
-
-console.log("Indices:", twoSum([2, 7, 11, 15], 9));
-console.log("Indices:", twoSum([3, 2, 4], 6));`
-    },
-    {
-        title: "Binary Search",
-        difficulty: "Easy • Searching & Arrays",
-        description: "Given a sorted array of distinct integers and a target value, return the index if the target is found. If not, return -1.",
-        example: 'binarySearch([1, 3, 5, 7, 9, 11], 7) -> 3',
-        code: `function binarySearch(arr, target) {
-    let low = 0, high = arr.length - 1;
-    while (low <= high) {
-        const mid = Math.floor((low + high) / 2);
-        if (arr[mid] === target) return mid;
-        if (arr[mid] < target) low = mid + 1;
-        else high = mid - 1;
-    }
-    return -1;
-}
-
-console.log("Found at index:", binarySearch([1, 3, 5, 7, 9, 11], 7));
-console.log("Found at index:", binarySearch([1, 3, 5, 7, 9, 11], 4));`
-    },
-    {
-        title: "Valid Parentheses",
-        difficulty: "Medium • Stack",
-        description: "Given a string s containing just the characters '(', ')', '{', '}', '[' and ']', determine if the input string is valid.",
-        example: 'isValid("()[]{}") -> true, isValid("(]") -> false',
-        code: `function isValid(s) {
-    const stack = [];
-    const map = { ')': '(', '}': '{', ']': '[' };
-    for (let char of s) {
-        if (char === '(' || char === '{' || char === '[') {
-            stack.push(char);
-        } else {
-            if (stack.pop() !== map[char]) return false;
-        }
-    }
-    return stack.length === 0;
-}
-
-console.log("Valid ('()[]{}'):", isValid("()[]{}"));
-console.log("Valid ('([)]'):", isValid("([)]"));`
-    },
-    {
-        title: "Maximum Subarray (Kadane's)",
-        difficulty: "Medium • DP & Kadane's",
-        description: "Find the contiguous subarray (containing at least one number) which has the largest sum and return its sum.",
-        example: 'maxSubArray([-2, 1, -3, 4, -1, 2, 1, -5, 4]) -> 6 (subarray [4, -1, 2, 1])',
-        code: `function maxSubArray(nums) {
-    let maxSoFar = nums[0];
-    let currentMax = nums[0];
-    for (let i = 1; i < nums.length; i++) {
-        currentMax = Math.max(nums[i], currentMax + nums[i]);
-        maxSoFar = Math.max(maxSoFar, currentMax);
-    }
-    return maxSoFar;
-}
-
-console.log("Max Subarray Sum:", maxSubArray([-2, 1, -3, 4, -1, 2, 1, -5, 4]));`
-    },
-    {
-        title: "Longest Substring Without Repeating",
-        difficulty: "Medium • Sliding Window",
-        description: "Given a string s, find the length of the longest substring without repeating characters.",
-        example: 'lengthOfLongestSubstring("abcabcbb") -> 3 ("abc")',
-        code: `function lengthOfLongestSubstring(s) {
-    let set = new Set();
-    let left = 0, maxLength = 0;
-    for (let right = 0; right < s.length; right++) {
-        while (set.has(s[right])) {
-            set.delete(s[left]);
-            left++;
-        }
-        set.add(s[right]);
-        maxLength = Math.max(maxLength, right - left + 1);
-    }
-    return maxLength;
-}
-
-console.log("Longest substring length:", lengthOfLongestSubstring("abcabcbb"));
-console.log("Longest substring length:", lengthOfLongestSubstring("bbbbb"));`
-    },
-    {
-        title: "Detect Cycle in Linked List",
-        difficulty: "Easy • Two Pointers (Floyd's)",
-        description: "Determine if a linked list has a cycle using Floyd's Tortoise and Hare pointer algorithm.",
-        example: 'hasCycle(node) -> true / false',
-        code: `class ListNode {
-    constructor(val) {
-        this.val = val;
-        this.next = null;
+function updateSolvedCounterUI() {
+    const countEl = document.getElementById("solvedDsaCount");
+    if (countEl) {
+        countEl.textContent = solvedDsaProblems.size;
     }
 }
 
-function hasCycle(head) {
-    let slow = head, fast = head;
-    while (fast && fast.next) {
-        slow = slow.next;
-        fast = fast.next.next;
-        if (slow === fast) return true;
+function filterDsaCategory(category, buttonEl) {
+    currentDsaCategory = category;
+    if (buttonEl) {
+        document.querySelectorAll(".topic-pill").forEach(btn => btn.classList.remove("active"));
+        buttonEl.classList.add("active");
     }
-    return false;
+    renderProblemList();
 }
 
-// Test with 3-node cycle
-const node1 = new ListNode(1);
-const node2 = new ListNode(2);
-const node3 = new ListNode(3);
-node1.next = node2;
-node2.next = node3;
-node3.next = node1; // cycle
-console.log("Has cycle:", hasCycle(node1));`
-    },
-    {
-        title: "Palindrome Number",
-        difficulty: "Easy • Math",
-        description: "Given an integer x, return true if x is a palindrome, and false otherwise without converting to string.",
-        example: 'isPalindrome(121) -> true, isPalindrome(-121) -> false',
-        code: `function isPalindrome(x) {
-    if (x < 0 || (x % 10 === 0 && x !== 0)) return false;
-    let reverted = 0;
-    while (x > reverted) {
-        reverted = reverted * 10 + (x % 10);
-        x = Math.floor(x / 10);
-    }
-    return x === reverted || x === Math.floor(reverted / 10);
+function handleDsaDifficultyFilter(diff) {
+    currentDsaDifficulty = diff;
+    renderProblemList();
 }
 
-console.log("121 is palindrome:", isPalindrome(121));
-console.log("-121 is palindrome:", isPalindrome(-121));
-console.log("10 is palindrome:", isPalindrome(10));`
+function handleDsaSearch(query) {
+    currentDsaSearch = (query || "").trim().toLowerCase();
+    renderProblemList();
+}
+
+function getFilteredProblems() {
+    return codingProblems.filter(p => {
+        const matchCategory = (currentDsaCategory === "all") || (p.category === currentDsaCategory);
+        const matchDifficulty = (currentDsaDifficulty === "all") || (p.difficulty === currentDsaDifficulty);
+        const matchSearch = !currentDsaSearch ||
+            p.title.toLowerCase().includes(currentDsaSearch) ||
+            p.category.toLowerCase().includes(currentDsaSearch) ||
+            p.description.toLowerCase().includes(currentDsaSearch) ||
+            String(p.id).includes(currentDsaSearch);
+        return matchCategory && matchDifficulty && matchSearch;
+    });
+}
+
+function renderProblemList() {
+    const container = document.getElementById("problemsContainer");
+    const countBadge = document.getElementById("problemsShowingCount");
+    if (!container) return;
+
+    const filtered = getFilteredProblems();
+    if (countBadge) {
+        countBadge.textContent = `${filtered.length} problem${filtered.length === 1 ? '' : 's'}`;
     }
-];
+
+    if (filtered.length === 0) {
+        container.innerHTML = `
+            <div class="empty-problems">
+                <p>🔍 No DSA problems match your filter.</p>
+                <button class="secondary-btn" style="margin-top:10px;padding:6px 12px;font-size:12px;" onclick="resetDsaFilters()">Reset Filters</button>
+            </div>
+        `;
+        return;
+    }
+
+    container.innerHTML = filtered.map(p => {
+        const isSelected = p.id === (codingProblems[currentProblemIndex]?.id || 1);
+        const isSolved = solvedDsaProblems.has(p.id);
+        const diffClass = p.difficulty === "Beginner" ? "diff-beginner" : "diff-intermediate";
+
+        return `
+            <div class="problem-item ${isSelected ? 'active' : ''} ${isSolved ? 'is-solved' : ''}"
+                 onclick="selectProblemById(${p.id})">
+                <div class="problem-item-head">
+                    <span class="problem-num">#${p.id}</span>
+                    <strong class="problem-name">${p.title}</strong>
+                    ${isSolved ? '<span class="solved-check" title="Solved">✓</span>' : ''}
+                </div>
+                <div class="problem-item-meta">
+                    <span class="meta-tag-diff ${diffClass}">${p.difficulty}</span>
+                    <span class="meta-tag-cat">${p.category}</span>
+                </div>
+            </div>
+        `;
+    }).join("");
+}
+
+function resetDsaFilters() {
+    currentDsaCategory = "all";
+    currentDsaDifficulty = "all";
+    currentDsaSearch = "";
+    const searchInput = document.getElementById("codingSearchInput");
+    if (searchInput) searchInput.value = "";
+    const diffFilter = document.getElementById("codingDifficultyFilter");
+    if (diffFilter) diffFilter.value = "all";
+    document.querySelectorAll(".topic-pill").forEach((btn, idx) => {
+        btn.classList.toggle("active", idx === 0);
+    });
+    renderProblemList();
+}
+
+function selectProblemById(id) {
+    const index = codingProblems.findIndex(p => p.id === id);
+    if (index !== -1) {
+        selectProblem(index);
+    }
+}
 
 function selectProblem(index) {
-    document.querySelectorAll(".problem-item").forEach((item, i) => {
-        item.classList.toggle("active", i === index);
-    });
+    if (typeof index !== "number" || index < 0 || index >= codingProblems.length) {
+        index = 0;
+    }
+    currentProblemIndex = index;
 
     const p = codingProblems[index] || codingProblems[0];
-    const problemTitle = document.getElementById("problemTitle");
-    if (problemTitle) problemTitle.textContent = p.title;
+    if (!p) return;
 
-    const problemDescription = document.getElementById("problemDescription");
-    if (problemDescription) {
-        problemDescription.innerHTML = `
-            ${p.description}
-            <br><br>
-            <strong>Example:</strong> ${p.example}
-        `;
+    // Highlight in problem list items
+    document.querySelectorAll(".problem-item").forEach(item => {
+        const numText = item.querySelector(".problem-num")?.textContent;
+        const itemId = parseInt(numText?.replace("#", "") || "0", 10);
+        item.classList.toggle("active", itemId === p.id);
+    });
+
+    // Update Header Badges & Title
+    const catBadge = document.getElementById("problemCategoryBadge");
+    if (catBadge) catBadge.textContent = p.category;
+
+    const diffBadge = document.getElementById("problemDifficultyBadge");
+    if (diffBadge) {
+        diffBadge.textContent = p.difficulty;
+        diffBadge.className = "badge-diff " + (p.difficulty === "Beginner" ? "diff-beginner" : "diff-intermediate");
     }
 
-    const codeEditor = document.getElementById("codeEditor");
-    if (codeEditor) codeEditor.value = p.code;
+    const compBadge = document.getElementById("problemComplexityBadge");
+    if (compBadge) compBadge.textContent = p.complexity || "Time: O(N) | Space: O(1)";
 
-    const codeOutput = document.getElementById("codeOutput");
-    if (codeOutput) codeOutput.textContent = "Output will appear here...";
+    const titleEl = document.getElementById("problemTitle");
+    if (titleEl) titleEl.textContent = `${p.id}. ${p.title}`;
+
+    const descEl = document.getElementById("problemDescription");
+    if (descEl) descEl.textContent = p.description;
+
+    const exEl = document.getElementById("problemExample");
+    if (exEl) exEl.textContent = p.example;
+
+    // Update Solved Button State
+    updateSolvedButtonState(p.id);
+
+    // Update Editor
+    const editor = document.getElementById("codeEditor");
+    if (editor) editor.value = p.code;
+
+    // Reset Output
+    const output = document.getElementById("codeOutput");
+    if (output) {
+        output.textContent = "⚡ Click '▶ Run Code' to execute JavaScript solution and view console logs...";
+        output.style.color = "#94a3b8";
+    }
+}
+
+function updateSolvedButtonState(problemId) {
+    const btn = document.getElementById("btnToggleSolved");
+    const textEl = document.getElementById("btnSolvedText");
+    if (!btn || !textEl) return;
+
+    const isSolved = solvedDsaProblems.has(problemId);
+    btn.classList.toggle("solved", isSolved);
+    textEl.textContent = isSolved ? "Solved ✓" : "Mark as Solved";
+}
+
+function toggleCurrentProblemSolved() {
+    const p = codingProblems[currentProblemIndex];
+    if (!p) return;
+
+    if (solvedDsaProblems.has(p.id)) {
+        solvedDsaProblems.delete(p.id);
+        showToast(`Problem #${p.id} marked as unsolved.`);
+    } else {
+        solvedDsaProblems.add(p.id);
+        showToast(`🎉 Problem #${p.id} marked as solved!`);
+        if (typeof currentUser !== "undefined" && currentUser) {
+            currentUser.solved = (currentUser.solved || 0) + 1;
+            try {
+                localStorage.setItem("placementUser", JSON.stringify(currentUser));
+                updateUserUI();
+            } catch (e) {}
+        }
+    }
+
+    try {
+        localStorage.setItem("placement_solved_dsa", JSON.stringify(Array.from(solvedDsaProblems)));
+    } catch (e) {}
+
+    updateSolvedCounterUI();
+    updateSolvedButtonState(p.id);
+    renderProblemList();
+}
+
+function resetCurrentCode() {
+    const p = codingProblems[currentProblemIndex];
+    if (!p) return;
+    const editor = document.getElementById("codeEditor");
+    if (editor) {
+        editor.value = p.code;
+        showToast("Code reset to original solution.");
+    }
+}
+
+function copyCurrentCode() {
+    const editor = document.getElementById("codeEditor");
+    if (!editor) return;
+    navigator.clipboard.writeText(editor.value).then(() => {
+        showToast("📋 Code copied to clipboard!");
+    }).catch(() => {
+        editor.select();
+        document.execCommand("copy");
+        showToast("📋 Code copied to clipboard!");
+    });
+}
+
+function clearCodeOutput() {
+    const output = document.getElementById("codeOutput");
+    if (output) {
+        output.textContent = "Output cleared.";
+        output.style.color = "#94a3b8";
+    }
 }
 
 function runCode() {
-    const code = document.getElementById("codeEditor").value;
+    const editor = document.getElementById("codeEditor");
     const output = document.getElementById("codeOutput");
+    if (!editor || !output) return;
+
+    const code = editor.value;
 
     try {
         const logs = [];
         const originalLog = console.log;
+        const originalError = console.error;
+        const originalWarn = console.warn;
 
         console.log = function(...args) {
-            logs.push(args.map(a => typeof a === "object" ? JSON.stringify(a) : a).join(" "));
+            logs.push(args.map(a => typeof a === "object" ? JSON.stringify(a, null, 2) : String(a)).join(" "));
+        };
+        console.error = function(...args) {
+            logs.push("🔴 Error: " + args.map(a => typeof a === "object" ? JSON.stringify(a) : String(a)).join(" "));
+        };
+        console.warn = function(...args) {
+            logs.push("🟡 Warning: " + args.map(a => typeof a === "object" ? JSON.stringify(a) : String(a)).join(" "));
         };
 
+        const startTime = performance.now();
         new Function(code)();
+        const endTime = performance.now();
+        const duration = (endTime - startTime).toFixed(2);
 
         console.log = originalLog;
+        console.error = originalError;
+        console.warn = originalWarn;
 
-        output.textContent = logs.length ? logs.join("\\n") : "Code executed successfully (no logs).";
+        const headerLog = `✅ Execution Successful (${duration}ms)\n${"―".repeat(45)}\n`;
+        output.textContent = headerLog + (logs.length ? logs.join("\n") : "Code executed successfully (no logs printed).");
+        output.style.color = "#86efac";
         showToast("Code executed successfully!");
     } catch (error) {
-        output.textContent = "Error: " + error.message;
+        output.textContent = `❌ Runtime Error:\n${"―".repeat(45)}\n${error.message}\n\nStack:\n${error.stack || "N/A"}`;
+        output.style.color = "#f87171";
     }
+}
+
+function initCodingPractice() {
+    updateSolvedCounterUI();
+    renderProblemList();
+    selectProblem(0);
 }
 
 /* =========================================================
@@ -3360,5 +3437,7 @@ window.addEventListener("load", () => {
 
     if (currentUser) {
         loadApp();
+    } else {
+        initCodingPractice();
     }
 });
